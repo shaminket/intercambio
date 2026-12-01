@@ -1,0 +1,1684 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Nytd — Sorteo Secreto | ShaMynKet</title>
+
+  <!-- Tipografía opcional con fallback limpio del sistema para uso 100% offline -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS — NYTD (PASTEL EDITORIAL / PAPELERÍA MODERNA)
+       ========================================================================== */
+    :root {
+      --bg-pastel: #E4ECF7;
+      --surface: #FFFFFF;
+      --surface-subtle: #F7FAFD;
+      --border: #D2DFEE;
+      --border-strong: #B8CBE2;
+
+      --text-primary: #1A233A;
+      --text-secondary: #5A6B89;
+      --text-muted: #7C8CA8;
+
+      --accent: #2B448C;
+      --accent-hover: #1F336B;
+      --accent-soft: #EDF2FA;
+
+      --cream-bg: #FBF1DC;
+      --cream-border: #ECD8AF;
+      --cream-text: #7D5618;
+
+      --mint-bg: #E3F5EE;
+      --mint-border: #BCE3D4;
+      --mint-text: #1F6A52;
+
+      --coral-bg: #FDECEB;
+      --coral-border: #F5C6C2;
+      --coral-text: #B43B32;
+
+      --radius-card: 20px;
+      --radius-control: 14px;
+      --radius-pill: 999px;
+
+      --shadow-card: 0 10px 30px rgba(26, 35, 58, 0.06), 0 2px 6px rgba(26, 35, 58, 0.03);
+      --shadow-modal: 0 24px 60px rgba(26, 35, 58, 0.16);
+
+      --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    /* ==========================================================================
+       BASE & RESET
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg-pastel);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+    }
+
+    button, input {
+      font-family: inherit;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ==========================================================================
+       LAYOUT PRINCIPAL
+       ========================================================================== */
+    .container {
+      width: 100%;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 0 18px;
+    }
+
+    .site-header {
+      padding-top: 24px;
+      padding-bottom: 10px;
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 12px rgba(26, 35, 58, 0.05);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+      margin: 0;
+      line-height: 1.15;
+    }
+
+    .brand-subtitle {
+      margin: 2px 0 0;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      letter-spacing: 0.01em;
+    }
+
+    .brand-subtitle strong {
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .step-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 13px;
+      border-radius: var(--radius-pill);
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .step-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--accent);
+    }
+
+    .main-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 20px 0 32px;
+    }
+
+    .site-footer {
+      padding: 18px 0 24px;
+      text-align: center;
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       TARJETAS Y CONTENEDORES
+       ========================================================================== */
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      padding: 26px 22px;
+    }
+
+    @media (min-width: 640px) {
+      .card {
+        padding: 36px 36px;
+      }
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+      margin: 0 0 8px;
+      line-height: 1.2;
+    }
+
+    @media (min-width: 640px) {
+      .section-title {
+        font-size: 1.8rem;
+      }
+    }
+
+    .section-desc {
+      margin: 0 0 26px;
+      font-size: 0.94rem;
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       CONTROLES DE FORMULARIO (16px+ para evitar zoom en iOS)
+       ========================================================================== */
+    .field-group {
+      margin-bottom: 20px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+
+    .field-optional {
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+
+    .text-input {
+      width: 100%;
+      min-height: 48px;
+      padding: 11px 14px;
+      border-radius: var(--radius-control);
+      border: 1px solid var(--border);
+      background-color: var(--surface-subtle);
+      color: var(--text-primary);
+      font-size: 16px;
+      transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .text-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .text-input:focus {
+      outline: none;
+      background-color: var(--surface);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(43, 68, 140, 0.12);
+    }
+
+    .text-input.is-invalid {
+      border-color: var(--coral-border);
+      background-color: var(--coral-bg);
+      color: var(--coral-text);
+    }
+
+    .text-input.is-invalid:focus {
+      border-color: var(--coral-text);
+      box-shadow: 0 0 0 3px rgba(180, 59, 50, 0.12);
+    }
+
+    /* Selector numérico táctil (- / número / +) */
+    .stepper {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px;
+      border-radius: 16px;
+      background-color: var(--surface-subtle);
+      border: 1px solid var(--border);
+    }
+
+    .stepper-btn {
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+      color: var(--text-primary);
+      font-size: 1.5rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+      flex-shrink: 0;
+    }
+
+    .stepper-btn:hover:not(:disabled) {
+      background-color: var(--accent-soft);
+      border-color: var(--border-strong);
+      color: var(--accent);
+    }
+
+    .stepper-btn:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+
+    .stepper-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .stepper-value-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .stepper-input {
+      width: 90px;
+      border: none;
+      background: transparent;
+      text-align: center;
+      font-family: var(--font-display);
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--accent);
+      padding: 0;
+      line-height: 1.1;
+    }
+
+    .stepper-input:focus {
+      outline: none;
+    }
+
+    .stepper-input::-webkit-inner-spin-button,
+    .stepper-input::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    .stepper-input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    .stepper-caption {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .two-col-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 600px) {
+      .two-col-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    /* Lista dinámica de nombres */
+    .names-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      max-height: 52vh;
+      overflow-y: auto;
+      padding: 2px 4px 6px 2px;
+      margin-bottom: 18px;
+    }
+
+    @media (min-width: 600px) {
+      .names-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .name-item label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+
+    /* Alertas de error */
+    .alert-error {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background-color: var(--coral-bg);
+      border: 1px solid var(--coral-border);
+      color: var(--coral-text);
+      font-size: 0.85rem;
+      margin-bottom: 18px;
+    }
+
+    .alert-error svg {
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .inline-error {
+      margin: 8px 0 0;
+      font-size: 0.82rem;
+      color: var(--coral-text);
+    }
+
+    /* ==========================================================================
+       BOTONES
+       ========================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 50px;
+      padding: 12px 20px;
+      border-radius: var(--radius-control);
+      font-family: var(--font-display);
+      font-size: 0.96rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease, box-shadow 0.16s ease;
+      text-decoration: none;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: #FFFFFF;
+      box-shadow: 0 6px 18px rgba(43, 68, 140, 0.22);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--accent-hover);
+      box-shadow: 0 8px 22px rgba(31, 51, 107, 0.28);
+    }
+
+    .btn-secondary {
+      background-color: var(--surface);
+      border-color: var(--border);
+      color: var(--text-primary);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background-color: var(--surface-subtle);
+      border-color: var(--border-strong);
+    }
+
+    .btn-danger {
+      background-color: var(--coral-bg);
+      border-color: var(--coral-border);
+      color: var(--coral-text);
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background-color: #FADBD8;
+    }
+
+    .btn-ghost {
+      min-height: 44px;
+      padding: 8px 16px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-body);
+      font-size: 0.86rem;
+      font-weight: 500;
+    }
+
+    .btn-ghost:hover {
+      background-color: rgba(255, 255, 255, 0.55);
+      color: var(--text-primary);
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    .actions-row {
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    @media (min-width: 560px) {
+      .actions-row {
+        flex-direction: row;
+      }
+      .actions-row .btn-back {
+        flex: 0 0 150px;
+      }
+      .actions-row .btn-next {
+        flex: 1;
+      }
+    }
+
+    /* ==========================================================================
+       PASO 3: TABLERO DEL SORTEO
+       ========================================================================== */
+    .board-header-card {
+      margin-bottom: 18px;
+      padding: 22px;
+    }
+
+    @media (min-width: 640px) {
+      .board-header-card {
+        padding: 26px 30px;
+      }
+    }
+
+    .board-top {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    @media (min-width: 560px) {
+      .board-top {
+        flex-direction: row;
+        align-items: flex-end;
+        justify-content: space-between;
+      }
+    }
+
+    .board-eyebrow {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--accent);
+      margin: 0 0 4px;
+    }
+
+    .board-title {
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin: 0;
+      color: var(--text-primary);
+    }
+
+    .board-note {
+      margin: 4px 0 0;
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+    }
+
+    .progress-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      background-color: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      align-self: flex-start;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: var(--radius-pill);
+      background-color: var(--accent-soft);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: var(--radius-pill);
+      background-color: var(--accent);
+      transition: width 0.35s ease;
+    }
+
+    .board-instruction {
+      margin: 14px 0 0;
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+    }
+
+    /* Cuadrícula responsiva de participantes */
+    .participants-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    @media (min-width: 480px) {
+      .participants-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 720px) {
+      .participants-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .participant-card {
+      width: 100%;
+      min-height: 78px;
+      padding: 16px 18px;
+      border-radius: 16px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 14px rgba(26, 35, 58, 0.04);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.16s ease, transform 0.14s ease, box-shadow 0.16s ease;
+    }
+
+    .participant-card:hover:not(:disabled) {
+      border-color: var(--accent);
+      box-shadow: 0 8px 20px rgba(43, 68, 140, 0.1);
+      transform: translateY(-1px);
+    }
+
+    .participant-card:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+
+    .participant-card.is-done {
+      background-color: var(--surface-subtle);
+      border-color: var(--border);
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .participant-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .participant-name {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .participant-card.is-done .participant-name {
+      color: var(--text-secondary);
+    }
+
+    .participant-sub {
+      margin: 3px 0 0;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .card-arrow {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .badge-mint {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+      background-color: var(--mint-bg);
+      border: 1px solid var(--mint-border);
+      color: var(--mint-text);
+      font-size: 0.75rem;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Panel de finalización */
+    .completion-card {
+      text-align: center;
+      padding: 32px 24px;
+      margin-bottom: 18px;
+    }
+
+    .completion-icon {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 14px;
+      border-radius: 16px;
+      background-color: var(--mint-bg);
+      border: 1px solid var(--mint-border);
+      color: var(--mint-text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .completion-title {
+      font-family: var(--font-display);
+      font-size: 1.45rem;
+      font-weight: 700;
+      margin: 0 0 8px;
+    }
+
+    .completion-desc {
+      margin: 0 auto 24px;
+      max-width: 420px;
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+    }
+
+    .board-footer {
+      text-align: center;
+      padding-top: 4px;
+    }
+
+    /* ==========================================================================
+       MODALES (REVELACIÓN ESTILO BOLETO Y REINICIO)
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background-color: rgba(26, 35, 58, 0.55);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 440px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-modal);
+      padding: 28px 24px;
+      text-align: center;
+      animation: popIn 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .modal-icon {
+      width: 50px;
+      height: 50px;
+      margin: 0 auto 14px;
+      border-radius: 14px;
+      background-color: var(--accent-soft);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-eyebrow {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--accent);
+      margin: 0 0 6px;
+    }
+
+    .modal-title {
+      font-family: var(--font-display);
+      font-size: 1.45rem;
+      font-weight: 700;
+      margin: 0 0 8px;
+      color: var(--text-primary);
+    }
+
+    .modal-desc {
+      margin: 0 0 24px;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Tarjeta interna estilo boleto / sobre de papelería */
+    .ticket-card {
+      background-color: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 18px;
+      margin: 16px 0 18px;
+      position: relative;
+    }
+
+    .ticket-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      background-color: var(--cream-bg);
+      border: 1px solid var(--cream-border);
+      color: var(--cream-text);
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+
+    .ticket-divider {
+      border: none;
+      border-top: 2px dashed var(--border);
+      margin: 16px 0;
+    }
+
+    .ticket-label {
+      margin: 0 0 4px;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .ticket-receiver {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.9rem;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: -0.02em;
+      word-break: break-word;
+    }
+
+    .ticket-note-box {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .ticket-note-title {
+      margin: 0 0 2px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-muted);
+    }
+
+    .ticket-note-text {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--text-primary);
+    }
+
+    /* Animaciones suaves */
+    @keyframes fadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes popIn {
+      from {
+        opacity: 0;
+        transform: scale(0.95) translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .animate-view {
+      animation: fadeSlide 0.26s ease forwards;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- ==================== ENCABEZADO DE MARCA ==================== -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <!-- Isotipo SVG minimalista de Nytd: sobre/boleto geométrico con letra Y integrada -->
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 28 28" fill="none">
+            <rect x="3" y="4.5" width="22" height="19" rx="4.5" stroke="#2B448C" stroke-width="2" />
+            <path d="M7 9.5L14 15L21 9.5" stroke="#2B448C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M14 15V20" stroke="#2B448C" stroke-width="2" stroke-linecap="round" />
+            <circle cx="14" cy="15" r="2" fill="#FBF1DC" stroke="#2B448C" stroke-width="1.5" />
+          </svg>
+        </div>
+        <div>
+          <p class="brand-title">Nytd</p>
+          <p class="brand-subtitle">un proyecto de <strong>ShaMynKet</strong></p>
+        </div>
+      </div>
+
+      <div class="step-pill" aria-live="polite">
+        <span class="step-dot"></span>
+        <span id="stepLabel">Paso 1 de 3</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== CONTENIDO PRINCIPAL ==================== -->
+  <main class="main-content">
+    <div class="container">
+
+      <!-- PASO 1: CONFIGURACIÓN INICIAL -->
+      <section id="step1" class="card animate-view">
+        <h1 class="section-title">Configura tu intercambio</h1>
+        <p class="section-desc">
+          Organiza un sorteo secreto sin gastar papel. Cada persona verá su resultado en privado desde este mismo dispositivo.
+        </p>
+
+        <div class="field-group">
+          <label for="countInput" class="field-label">¿Cuántas personas participarán?</label>
+          <div class="stepper">
+            <button type="button" id="btnDecrease" class="stepper-btn" aria-label="Disminuir participantes">−</button>
+            <div class="stepper-value-wrap">
+              <input
+                type="number"
+                id="countInput"
+                class="stepper-input"
+                min="3"
+                max="50"
+                value="5"
+                inputmode="numeric"
+              />
+              <span class="stepper-caption">Participantes</span>
+            </div>
+            <button type="button" id="btnIncrease" class="stepper-btn" aria-label="Aumentar participantes">+</button>
+          </div>
+          <p id="countError" class="inline-error hidden">
+            Ingresa una cantidad entre 3 y 50 participantes.
+          </p>
+        </div>
+
+        <div class="two-col-grid" style="margin-bottom: 24px;">
+          <div>
+            <label for="exchangeTitleInput" class="field-label">
+              Nombre del intercambio <span class="field-optional">(opcional)</span>
+            </label>
+            <input
+              type="text"
+              id="exchangeTitleInput"
+              class="text-input"
+              maxlength="60"
+              placeholder="Intercambio de oficina, Navidad, Cumpleaños..."
+            />
+          </div>
+
+          <div>
+            <label for="exchangeNoteInput" class="field-label">
+              Presupuesto o nota <span class="field-optional">(opcional)</span>
+            </label>
+            <input
+              type="text"
+              id="exchangeNoteInput"
+              class="text-input"
+              maxlength="80"
+              placeholder="Ej. $250 MXN, algo hecho a mano..."
+            />
+          </div>
+        </div>
+
+        <button type="button" id="btnToStep2" class="btn btn-primary btn-full">
+          <span>Continuar</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14M13 5l7 7-7 7" />
+          </svg>
+        </button>
+      </section>
+
+      <!-- PASO 2: REGISTRO DINÁMICO DE PARTICIPANTES -->
+      <section id="step2" class="card animate-view hidden">
+        <h2 class="section-title">Registro de participantes</h2>
+        <p class="section-desc">
+          Escribe los nombres de las <strong id="step2CountText">5</strong> personas. Puedes presionar Enter para pasar al siguiente campo.
+        </p>
+
+        <div id="namesContainer" class="names-grid">
+          <!-- Campos generados dinámicamente -->
+        </div>
+
+        <div id="namesErrorBox" class="alert-error hidden" role="alert">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+          <span id="namesErrorText"></span>
+        </div>
+
+        <div class="actions-row">
+          <button type="button" id="btnBackToStep1" class="btn btn-secondary btn-back">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 12H5M11 19l-7-7 7-7" />
+            </svg>
+            <span>Volver</span>
+          </button>
+
+          <button type="button" id="btnStartDraw" class="btn btn-primary btn-next">
+            <span>Iniciar sorteo</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- PASO 3: SORTEO SECRETO EN UN SOLO DISPOSITIVO -->
+      <section id="step3" class="animate-view hidden">
+        <div class="card board-header-card">
+          <div class="board-top">
+            <div>
+              <p class="board-eyebrow">Sorteo en curso</p>
+              <h2 id="boardTitle" class="board-title">Intercambio Secreto</h2>
+              <p id="boardNote" class="board-note hidden"></p>
+            </div>
+            <div class="progress-badge">
+              <span id="progressText">0 de 5 personas ya vieron su resultado</span>
+            </div>
+          </div>
+
+          <div class="progress-track">
+            <div id="progressBar" class="progress-fill"></div>
+          </div>
+
+          <p id="boardInstruction" class="board-instruction">
+            Pasa el dispositivo a cada persona. Toca tu propio nombre para descubrir en privado a quién le regalas.
+          </p>
+        </div>
+
+        <!-- Cuadrícula de tarjetas -->
+        <div id="participantsGrid" class="participants-grid">
+          <!-- Tarjetas generadas dinámicamente -->
+        </div>
+
+        <!-- Mensaje de cierre al completar todos -->
+        <div id="completionPanel" class="card completion-card hidden">
+          <div class="completion-icon" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+              <polyline points="22 4 12 14.01 9 11.01"></polyline>
+            </svg>
+          </div>
+          <h3 class="completion-title">¡Sorteo completado!</h3>
+          <p class="completion-desc">
+            Todos tienen su persona secreta y sus tarjetas han quedado bloqueadas para mantener la sorpresa.
+          </p>
+          <button type="button" id="btnNewDrawFromComplete" class="btn btn-primary">
+            Iniciar un nuevo sorteo desde cero
+          </button>
+        </div>
+
+        <!-- Botón discreto de reinicio -->
+        <div id="boardFooter" class="board-footer">
+          <button type="button" id="btnOpenResetModal" class="btn btn-ghost">
+            Reiniciar sorteo
+          </button>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ==================== PIE DE PÁGINA ==================== -->
+  <footer class="site-footer">
+    <div class="container">
+      Nytd · Sorteo privado sin conexión · un proyecto de <strong>ShaMynKet</strong>
+    </div>
+  </footer>
+
+  <!-- ==================== MODAL DE REVELACIÓN PRIVADA ==================== -->
+  <div id="revealModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalVerifyTitle">
+    <div class="modal-box">
+
+      <!-- Fase 1: Confirmación privada -->
+      <div id="modalVerifyPhase">
+        <div class="modal-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+        </div>
+        <p class="modal-eyebrow">Confirmación privada</p>
+        <h3 id="modalVerifyTitle" class="modal-title">¿Eres <span id="verifyName"></span>?</h3>
+        <p class="modal-desc">
+          Asegúrate de que nadie más esté viendo la pantalla antes de revelar tu resultado.
+        </p>
+
+        <div class="modal-actions">
+          <button type="button" id="btnConfirmReveal" class="btn btn-primary btn-full">
+            Sí, ver a quién me tocó
+          </button>
+          <button type="button" id="btnCancelReveal" class="btn btn-secondary btn-full">
+            Cancelar
+          </button>
+        </div>
+      </div>
+
+      <!-- Fase 2: Boleto revelado -->
+      <div id="modalResultPhase" class="hidden">
+        <p class="modal-eyebrow">Resultado secreto para <span id="resultGiverName"></span></p>
+
+        <div class="ticket-card">
+          <span class="ticket-badge">
+            <span>BOLSA SECRETA</span>
+            <span id="resultSecretNumber">#01</span>
+          </span>
+
+          <hr class="ticket-divider" />
+
+          <p class="ticket-label">Te toca regalarle a:</p>
+          <p id="resultReceiverName" class="ticket-receiver"></p>
+
+          <div id="resultNoteWrapper" class="ticket-note-box hidden">
+            <p class="ticket-note-title">Presupuesto / Nota</p>
+            <p id="resultNoteText" class="ticket-note-text"></p>
+          </div>
+        </div>
+
+        <p class="modal-desc" style="margin-bottom: 18px; font-size: 0.84rem;">
+          Al ocultar este boleto, tu tarjeta quedará marcada como <strong>Ya visto</strong> para evitar que alguien más la abra.
+        </p>
+
+        <button type="button" id="btnHideAndLock" class="btn btn-primary btn-full">
+          Listo, ya lo memoricé (ocultar)
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ==================== MODAL DE CONFIRMACIÓN DE REINICIO ==================== -->
+  <div id="resetModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
+    <div class="modal-box" style="max-width: 390px;">
+      <h3 id="resetModalTitle" class="modal-title">¿Iniciar un nuevo sorteo?</h3>
+      <p class="modal-desc">
+        Se borrará el sorteo actual y volverás al paso 1 para configurar uno desde cero.
+      </p>
+      <div class="modal-actions">
+        <button type="button" id="btnConfirmReset" class="btn btn-danger btn-full">
+          Sí, reiniciar desde cero
+        </button>
+        <button type="button" id="btnCancelReset" class="btn btn-secondary btn-full">
+          Cancelar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Nytd — Sorteo Secreto (un proyecto de ShaMynKet)
+     * Código 100% autocontenido en JavaScript vanilla.
+     */
+    (function () {
+      'use strict';
+
+      const MIN_PARTICIPANTS = 3;
+      const MAX_PARTICIPANTS = 50;
+
+      // Estado central de la aplicación
+      const state = {
+        step: 1,
+        count: 5,
+        exchangeTitle: '',
+        exchangeNote: '',
+        names: [],
+        draw: [], // [{ id, giver, receiver, secretNumber, revealed }]
+        activeParticipantId: null
+      };
+
+      // Referencias DOM
+      const stepLabel = document.getElementById('stepLabel');
+      const step1El = document.getElementById('step1');
+      const step2El = document.getElementById('step2');
+      const step3El = document.getElementById('step3');
+
+      // Paso 1
+      const countInput = document.getElementById('countInput');
+      const btnDecrease = document.getElementById('btnDecrease');
+      const btnIncrease = document.getElementById('btnIncrease');
+      const countError = document.getElementById('countError');
+      const exchangeTitleInput = document.getElementById('exchangeTitleInput');
+      const exchangeNoteInput = document.getElementById('exchangeNoteInput');
+      const btnToStep2 = document.getElementById('btnToStep2');
+
+      // Paso 2
+      const step2CountText = document.getElementById('step2CountText');
+      const namesContainer = document.getElementById('namesContainer');
+      const namesErrorBox = document.getElementById('namesErrorBox');
+      const namesErrorText = document.getElementById('namesErrorText');
+      const btnBackToStep1 = document.getElementById('btnBackToStep1');
+      const btnStartDraw = document.getElementById('btnStartDraw');
+
+      // Paso 3
+      const boardTitle = document.getElementById('boardTitle');
+      const boardNote = document.getElementById('boardNote');
+      const progressText = document.getElementById('progressText');
+      const progressBar = document.getElementById('progressBar');
+      const boardInstruction = document.getElementById('boardInstruction');
+      const participantsGrid = document.getElementById('participantsGrid');
+      const completionPanel = document.getElementById('completionPanel');
+      const boardFooter = document.getElementById('boardFooter');
+      const btnNewDrawFromComplete = document.getElementById('btnNewDrawFromComplete');
+      const btnOpenResetModal = document.getElementById('btnOpenResetModal');
+
+      // Modal Revelación
+      const revealModal = document.getElementById('revealModal');
+      const modalVerifyPhase = document.getElementById('modalVerifyPhase');
+      const modalResultPhase = document.getElementById('modalResultPhase');
+      const verifyName = document.getElementById('verifyName');
+      const btnConfirmReveal = document.getElementById('btnConfirmReveal');
+      const btnCancelReveal = document.getElementById('btnCancelReveal');
+      const resultGiverName = document.getElementById('resultGiverName');
+      const resultSecretNumber = document.getElementById('resultSecretNumber');
+      const resultReceiverName = document.getElementById('resultReceiverName');
+      const resultNoteWrapper = document.getElementById('resultNoteWrapper');
+      const resultNoteText = document.getElementById('resultNoteText');
+      const btnHideAndLock = document.getElementById('btnHideAndLock');
+
+      // Modal Reinicio
+      const resetModal = document.getElementById('resetModal');
+      const btnConfirmReset = document.getElementById('btnConfirmReset');
+      const btnCancelReset = document.getElementById('btnCancelReset');
+
+      /* ======================================================================
+         ALGORITMO DE DESARREGLO (DERANGEMENT) + NÚMEROS DE BOLSA
+         ====================================================================== */
+      function shuffle(array) {
+        const arr = array.slice();
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const temp = arr[i];
+          arr[i] = arr[j];
+          arr[j] = temp;
+        }
+        return arr;
+      }
+
+      /**
+       * Garantiza matemáticamente que nadie se saque a sí mismo (shuffled[i] !== i).
+       * También asigna un número secreto único del 1 al N (#01, #02...) a cada persona.
+       */
+      function generateDerangement(namesList) {
+        const n = namesList.length;
+        const indices = Array.from({ length: n }, (_, i) => i);
+        let shuffled;
+        let hasFixedPoint = true;
+
+        while (hasFixedPoint) {
+          shuffled = shuffle(indices);
+          hasFixedPoint = false;
+          for (let i = 0; i < n; i++) {
+            if (shuffled[i] === i) {
+              hasFixedPoint = true;
+              break;
+            }
+          }
+        }
+
+        const bagNumbers = shuffle(Array.from({ length: n }, (_, i) => i + 1));
+
+        return namesList.map((giver, i) => {
+          const receiverIndex = shuffled[i];
+          const formattedNumber = '#' + String(bagNumbers[receiverIndex]).padStart(2, '0');
+          return {
+            id: i,
+            giver: giver,
+            receiver: namesList[receiverIndex],
+            secretNumber: formattedNumber,
+            revealed: false
+          };
+        });
+      }
+
+      function escapeHTML(str) {
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+      }
+
+      /* ======================================================================
+         NAVEGACIÓN ENTRE PASOS
+         ====================================================================== */
+      function goToStep(stepNum) {
+        state.step = stepNum;
+        step1El.classList.toggle('hidden', stepNum !== 1);
+        step2El.classList.toggle('hidden', stepNum !== 2);
+        step3El.classList.toggle('hidden', stepNum !== 3);
+        stepLabel.textContent = `Paso ${stepNum} de 3`;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      /* ======================================================================
+         PASO 1: CONFIGURACIÓN
+         ====================================================================== */
+      function updateStepperUI() {
+        countInput.value = state.count;
+        btnDecrease.disabled = state.count <= MIN_PARTICIPANTS;
+        btnIncrease.disabled = state.count >= MAX_PARTICIPANTS;
+        countError.classList.add('hidden');
+      }
+
+      btnDecrease.addEventListener('click', () => {
+        if (state.count > MIN_PARTICIPANTS) {
+          state.count--;
+          updateStepperUI();
+        }
+      });
+
+      btnIncrease.addEventListener('click', () => {
+        if (state.count < MAX_PARTICIPANTS) {
+          state.count++;
+          updateStepperUI();
+        }
+      });
+
+      countInput.addEventListener('input', () => {
+        const val = parseInt(countInput.value, 10);
+        if (isNaN(val) || val < MIN_PARTICIPANTS || val > MAX_PARTICIPANTS) {
+          countError.classList.remove('hidden');
+        } else {
+          state.count = val;
+          countError.classList.add('hidden');
+          btnDecrease.disabled = state.count <= MIN_PARTICIPANTS;
+          btnIncrease.disabled = state.count >= MAX_PARTICIPANTS;
+        }
+      });
+
+      btnToStep2.addEventListener('click', () => {
+        const val = parseInt(countInput.value, 10);
+        if (isNaN(val) || val < MIN_PARTICIPANTS || val > MAX_PARTICIPANTS) {
+          countError.classList.remove('hidden');
+          countInput.focus();
+          return;
+        }
+        state.count = val;
+        state.exchangeTitle = exchangeTitleInput.value.trim();
+        state.exchangeNote = exchangeNoteInput.value.trim();
+
+        renderNameInputs();
+        goToStep(2);
+
+        const firstEmpty = namesContainer.querySelector('input[value=""]') || namesContainer.querySelector('input');
+        if (firstEmpty) firstEmpty.focus();
+      });
+
+      /* ======================================================================
+         PASO 2: REGISTRO DINÁMICO DE NOMBRES
+         ====================================================================== */
+      function saveCurrentInputs() {
+        const inputs = namesContainer.querySelectorAll('input[data-index]');
+        inputs.forEach((inp) => {
+          const idx = parseInt(inp.dataset.index, 10);
+          state.names[idx] = inp.value;
+        });
+      }
+
+      function showNamesError(msg) {
+        namesErrorText.textContent = msg;
+        namesErrorBox.classList.remove('hidden');
+      }
+
+      function hideNamesError() {
+        namesErrorBox.classList.add('hidden');
+      }
+
+      function renderNameInputs() {
+        step2CountText.textContent = state.count;
+        namesContainer.innerHTML = '';
+        hideNamesError();
+
+        for (let i = 0; i < state.count; i++) {
+          const existing = state.names[i] || '';
+          const item = document.createElement('div');
+          item.className = 'name-item';
+
+          const label = document.createElement('label');
+          label.setAttribute('for', `participant-${i}`);
+          label.textContent = `Participante ${i + 1}`;
+
+          const input = document.createElement('input');
+          input.type = 'text';
+          input.id = `participant-${i}`;
+          input.dataset.index = i;
+          input.className = 'text-input';
+          input.value = existing;
+          input.maxLength = 40;
+          input.autocomplete = 'off';
+          input.placeholder = `Escribe el nombre...`;
+
+          input.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              const next = namesContainer.querySelector(`input[data-index="${i + 1}"]`);
+              if (next) {
+                next.focus();
+              } else {
+                btnStartDraw.click();
+              }
+            }
+          });
+
+          input.addEventListener('input', () => {
+            state.names[i] = input.value;
+            input.classList.remove('is-invalid');
+            hideNamesError();
+          });
+
+          item.appendChild(label);
+          item.appendChild(input);
+          namesContainer.appendChild(item);
+        }
+      }
+
+      btnBackToStep1.addEventListener('click', () => {
+        saveCurrentInputs();
+        goToStep(1);
+      });
+
+      btnStartDraw.addEventListener('click', () => {
+        saveCurrentInputs();
+        const inputs = Array.from(namesContainer.querySelectorAll('input[data-index]'));
+        const cleaned = [];
+        const seen = new Map();
+        let firstInvalid = null;
+
+        inputs.forEach((inp) => inp.classList.remove('is-invalid'));
+
+        // 1. Validar campos vacíos
+        for (let i = 0; i < state.count; i++) {
+          const val = (inputs[i].value || '').trim();
+          if (!val) {
+            inputs[i].classList.add('is-invalid');
+            if (!firstInvalid) firstInvalid = inputs[i];
+          }
+          cleaned.push(val);
+        }
+
+        if (firstInvalid) {
+          showNamesError('Completa todos los campos resaltados antes de iniciar el sorteo.');
+          firstInvalid.focus();
+          return;
+        }
+
+        // 2. Validar nombres duplicados (ignorando mayúsculas/minúsculas y espacios extra)
+        let dupName = null;
+        for (let i = 0; i < cleaned.length; i++) {
+          const norm = cleaned[i].toLowerCase().replace(/\s+/g, ' ');
+          if (seen.has(norm)) {
+            const prevIdx = seen.get(norm);
+            inputs[prevIdx].classList.add('is-invalid');
+            inputs[i].classList.add('is-invalid');
+            if (!dupName) {
+              dupName = cleaned[i];
+              firstInvalid = inputs[i];
+            }
+          } else {
+            seen.set(norm, i);
+          }
+        }
+
+        if (dupName) {
+          showNamesError(`El nombre "${dupName}" está repetido. Agrega un apellido o inicial para diferenciarlos.`);
+          firstInvalid.focus();
+          return;
+        }
+
+        state.names = cleaned;
+        startDraw();
+      });
+
+      /* ======================================================================
+         PASO 3: TABLERO Y REVELACIÓN
+         ====================================================================== */
+      function startDraw() {
+        state.draw = generateDerangement(state.names);
+        state.activeParticipantId = null;
+
+        boardTitle.textContent = state.exchangeTitle || 'Intercambio Secreto';
+        if (state.exchangeNote) {
+          boardNote.textContent = state.exchangeNote;
+          boardNote.classList.remove('hidden');
+        } else {
+          boardNote.classList.add('hidden');
+        }
+
+        completionPanel.classList.add('hidden');
+        boardFooter.classList.remove('hidden');
+        boardInstruction.classList.remove('hidden');
+
+        renderBoard();
+        goToStep(3);
+      }
+
+      function renderBoard() {
+        const total = state.draw.length;
+        const doneCount = state.draw.filter((p) => p.revealed).length;
+        const pct = total > 0 ? Math.round((doneCount / total) * 100) : 0;
+
+        progressText.textContent = `${doneCount} de ${total} personas ya vieron su resultado`;
+        progressBar.style.width = `${pct}%`;
+
+        participantsGrid.innerHTML = '';
+
+        state.draw.forEach((p) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.disabled = p.revealed;
+          btn.className = p.revealed ? 'participant-card is-done' : 'participant-card';
+
+          if (p.revealed) {
+            btn.innerHTML = `
+              <div class="participant-info">
+                <p class="participant-name">${escapeHTML(p.giver)}</p>
+                <p class="participant-sub">Tarjeta bloqueada</p>
+              </div>
+              <span class="badge-mint">Ya visto ✓</span>
+            `;
+          } else {
+            btn.innerHTML = `
+              <div class="participant-info">
+                <p class="participant-name">${escapeHTML(p.giver)}</p>
+                <p class="participant-sub">Toca para ver tu turno</p>
+              </div>
+              <span class="card-arrow" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 18l6-6-6-6" />
+                </svg>
+              </span>
+            `;
+            btn.addEventListener('click', () => openRevealModal(p.id));
+          }
+
+          participantsGrid.appendChild(btn);
+        });
+
+        if (doneCount === total && total > 0) {
+          completionPanel.classList.remove('hidden');
+          boardFooter.classList.add('hidden');
+          boardInstruction.classList.add('hidden');
+        }
+      }
+
+      /* ======================================================================
+         MODALES
+         ====================================================================== */
+      function openRevealModal(id) {
+        const p = state.draw.find((item) => item.id === id);
+        if (!p || p.revealed) return;
+
+        state.activeParticipantId = id;
+        verifyName.textContent = p.giver;
+
+        modalVerifyPhase.classList.remove('hidden');
+        modalResultPhase.classList.add('hidden');
+        revealModal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeRevealModal() {
+        revealModal.classList.add('hidden');
+        document.body.style.overflow = '';
+        state.activeParticipantId = null;
+      }
+
+      btnCancelReveal.addEventListener('click', closeRevealModal);
+
+      btnConfirmReveal.addEventListener('click', () => {
+        const p = state.draw.find((item) => item.id === state.activeParticipantId);
+        if (!p) return;
+
+        resultGiverName.textContent = p.giver;
+        resultSecretNumber.textContent = p.secretNumber;
+        resultReceiverName.textContent = p.receiver;
+
+        if (state.exchangeNote) {
+          resultNoteText.textContent = state.exchangeNote;
+          resultNoteWrapper.classList.remove('hidden');
+        } else {
+          resultNoteWrapper.classList.add('hidden');
+        }
+
+        modalVerifyPhase.classList.add('hidden');
+        modalResultPhase.classList.remove('hidden');
+      });
+
+      btnHideAndLock.addEventListener('click', () => {
+        const p = state.draw.find((item) => item.id === state.activeParticipantId);
+        if (p) p.revealed = true;
+        closeRevealModal();
+        renderBoard();
+      });
+
+      // Modal de reinicio
+      function openResetModal() {
+        resetModal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeResetModal() {
+        resetModal.classList.add('hidden');
+        document.body.style.overflow = '';
+      }
+
+      function resetAll() {
+        state.draw = [];
+        state.names = [];
+        state.activeParticipantId = null;
+        closeResetModal();
+        goToStep(1);
+      }
+
+      btnOpenResetModal.addEventListener('click', openResetModal);
+      btnNewDrawFromComplete.addEventListener('click', openResetModal);
+      btnCancelReset.addEventListener('click', closeResetModal);
+      btnConfirmReset.addEventListener('click', resetAll);
+
+      // Tecla Escape para cerrar confirmación previa o modal de reinicio
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (!resetModal.classList.contains('hidden')) {
+            closeResetModal();
+          } else if (!revealModal.classList.contains('hidden') && !modalVerifyPhase.classList.contains('hidden')) {
+            closeRevealModal();
+          }
+        }
+      });
+
+      // Inicializar controles del paso 1
+      updateStepperUI();
+    })();
+  </script>
+</body>
+</html>
